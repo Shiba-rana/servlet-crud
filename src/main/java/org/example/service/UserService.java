@@ -19,7 +19,10 @@ public class UserService {
     }
 
     public List<User> getAllUsers() {
-        return (List<User>) userDB.values();
+        for(User user : userDB.values()) {
+            System.out.println(user.getId() + " " + user.getName() + " " + user.getEmail() + " " + user.getMobile());
+        }
+        return userDB.values().stream().toList();
     }
 
     public User getUserById(String id) {
