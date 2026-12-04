@@ -86,14 +86,80 @@ public class UserServlet extends HttpServlet {
 
     // Handle PUT request
     @Override
-    public void doPut(HttpServletRequest request, HttpServletResponse response) {
+    public void doPut(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String idParam = request.getParameter("id");
+        String name = request.getParameter("name");
+        String email = request.getParameter("email");
+        String mobile = request.getParameter("mobile");
+
+        // Check if the id parameter is provided
+        if(idParam == null || name == null || email == null || mobile == null) {
+            response.setStatus(400);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"error\": \"Missing required parameters\"}"
+            );
+            return;
+        }
+
+        // Parse the id parameter to an Integer
+        Integer id = Integer.parseInt(idParam);
+        User existingUser = userService.getUserById(String.valueOf(id));
+
+        // Check if the user exists
+        if(existingUser == null) {
+            response.setStatus(404);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"error\": \"User not found\"}"
+            );
+            return;
+        }
+
+        // Update the user details
+        existingUser.setName(name);
+        existingUser.setEmail(email);
+        existingUser.setMobile(mobile);
+        userService.updateUser(existingUser);
+
 
     }
 
     // Handle DELETE request
     @Override
-    public void doDelete(HttpServletRequest request, HttpServletResponse response) {
+    public void doDelete(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // Handle DELETE request
+        String idParam = request.getParameter("id");
 
+        // Check if the id parameter is provided
+        if (idParam == null) {
+            response.setStatus(400);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"error\": \"Missing required parameters\"}"
+            );
+            return;
+        }
+
+        // Parse the id parameter to an Integer
+        Integer id = Integer.parseInt(idParam);
+        boolean deleted = userService.deleteUser(String.valueOf(id));
+
+        // Check if the user was deleted successfully
+        if (!deleted) {
+            response.setStatus(404);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"error\": \"User not found\"}"
+            );
+            return;
+        }
+
+        response.setStatus(200);
+        response.setContentType("application/json");
+        response.getWriter().write(
+                "{\"message\": \"User deleted successfully\"}"
+        );
     }
 
     // Convert a single user to JSON format
